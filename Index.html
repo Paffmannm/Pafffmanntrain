@@ -1,1 +1,226 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Paffmann Command Remote</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+:root { --bg:#0b0c0f; --panel:#111318; --panel2:#161921; --border:rgba(255,255,255,0.07); --text-dim:rgba(255,255,255,0.3); --text-mid:rgba(255,255,255,0.6); --text:rgba(255,255,255,0.92); }
+html,body{height:100%;background:var(--bg);overflow:hidden;}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+.header{flex-shrink:0;padding:env(safe-area-inset-top,12px) 20px 0;background:linear-gradient(180deg,#0a0b0e 0%,transparent 100%);position:relative;z-index:10;}
+.header-inner{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.wordmark{font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:3px;color:var(--text);line-height:1;}
+.wordmark span{color:#ff6b2b;}
+.header-right{display:flex;align-items:center;gap:12px;}
+.ver-badge{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:2px;border:1px solid var(--border);padding:3px 7px;border-radius:4px;}
+.global-bt{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:20px;padding:6px 12px;cursor:pointer;transition:all 0.2s;}
+.global-bt:active{background:rgba(255,255,255,0.08);}
+.bt-pip{width:7px;height:7px;border-radius:50%;background:#e63946;box-shadow:0 0 8px #e63946;animation:blink 1.8s infinite;flex-shrink:0;}
+.bt-pip.on{background:#4ecb71;box-shadow:0 0 8px #4ecb71;animation:none;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.25}}
+.bt-txt{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-mid);letter-spacing:1px;}
+.top-nav{flex-shrink:0;display:flex;border-bottom:1px solid var(--border);background:#0a0b0e;}
+.top-nav-btn{flex:1;padding:11px 0;font-family:'Bebas Neue',cursive;font-size:15px;letter-spacing:3px;color:var(--text-dim);cursor:pointer;border:none;background:transparent;border-bottom:2px solid transparent;transition:all 0.2s;-webkit-appearance:none;}
+.top-nav-btn.active{color:var(--text);border-bottom-color:#ff6b2b;}
+.view{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.view.active{display:flex;}
+.engine-tabs{flex-shrink:0;display:flex;gap:0;padding:12px 16px 0;overflow-x:auto;scrollbar-width:none;}
+.engine-tabs::-webkit-scrollbar{display:none;}
+.eng-tab{flex-shrink:0;padding:8px 16px;border-radius:8px 8px 0 0;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;color:var(--text-dim);border:1px solid transparent;border-bottom:none;background:rgba(255,255,255,0.02);transition:all 0.2s;}
+.eng-tab.active{color:var(--text);background:var(--panel);border-color:var(--border);}
+.eng-tab-dot{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--text-dim);}
+.eng-tab.active .eng-tab-dot{box-shadow:0 0 6px var(--accent);background:var(--accent);}
+.main{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.main::-webkit-scrollbar{display:none;}
+.engine-panel{display:none;padding:0 16px 40px;background:var(--panel);border:1px solid var(--border);border-top:none;border-radius:0 0 16px 16px;margin:0 16px;min-height:100%;}
+.engine-panel.active{display:block;animation:fadeUp 0.25s ease-out;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.eng-header{display:flex;align-items:flex-start;justify-content:space-between;padding:20px 0 18px;border-bottom:1px solid var(--border);margin-bottom:22px;}
+.eng-road{font-family:'Bebas Neue',cursive;font-size:36px;letter-spacing:2px;line-height:1;color:var(--accent);text-shadow:0 0 30px var(--accent-glow);}
+.eng-sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:2px;margin-top:4px;}
+.eng-number-badge{font-family:'Orbitron',sans-serif;font-size:24px;font-weight:900;color:var(--text-mid);border:2px solid var(--border);border-radius:10px;padding:6px 12px;line-height:1;background:rgba(255,255,255,0.02);white-space:nowrap;}
+.sec-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--text-dim);margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.speed-block{margin-bottom:20px;}
+.speed-display-row{display:flex;align-items:baseline;gap:6px;margin-bottom:14px;}
+.speed-number{font-family:'Orbitron',sans-serif;font-size:72px;font-weight:900;line-height:1;color:var(--accent);text-shadow:0 0 40px var(--accent-glow);transition:text-shadow 0.1s;font-variant-numeric:tabular-nums;}
+.speed-denom{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:600;color:var(--text-dim);padding-bottom:8px;}
+.track-wrap{position:relative;padding:12px 0;}
+.track-bg{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;position:relative;overflow:visible;}
+.track-fill{position:absolute;left:0;top:0;height:100%;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent-glow);transition:width 0.05s;width:0%;}
+.track-marks{display:flex;justify-content:space-between;margin-top:6px;}
+.track-mark{font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(255,255,255,0.15);}
+input[type=range].speed-range{-webkit-appearance:none;width:100%;height:36px;background:transparent;position:absolute;top:50%;left:0;transform:translateY(-50%);cursor:pointer;z-index:5;}
+input[type=range].speed-range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#e0e8f0,#6a7a90);border:2.5px solid var(--accent);box-shadow:0 0 0 4px var(--accent-glow-sm),0 3px 12px rgba(0,0,0,0.6);transition:transform 0.1s,box-shadow 0.1s;}
+input[type=range].speed-range:active::-webkit-slider-thumb{transform:scale(1.15);box-shadow:0 0 0 8px var(--accent-glow-sm),0 3px 12px rgba(0,0,0,0.6);}
+.dir-section{margin-bottom:20px;}
+.dir-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.dir-btn{padding:16px 10px;border-radius:12px;border:1.5px solid var(--border);background:rgba(255,255,255,0.03);cursor:pointer;font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:3px;color:var(--text-mid);display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.15s;-webkit-appearance:none;}
+.dir-btn.fwd-active{background:rgba(78,203,113,0.08);border-color:#4ecb71;color:#4ecb71;box-shadow:0 0 20px rgba(78,203,113,0.1),inset 0 1px 0 rgba(78,203,113,0.15);}
+.dir-btn.rev-active{background:rgba(230,57,70,0.08);border-color:#e63946;color:#e63946;box-shadow:0 0 20px rgba(230,57,70,0.1),inset 0 1px 0 rgba(230,57,70,0.15);}
+.stop-section{margin-bottom:20px;}
+.stop-btn{width:100%;padding:18px;background:linear-gradient(145deg,rgba(230,57,70,0.12),rgba(180,20,30,0.08));border:1.5px solid rgba(230,57,70,0.5);border-radius:14px;font-family:'Bebas Neue',cursive;font-size:20px;letter-spacing:5px;color:#e63946;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.15s;-webkit-appearance:none;box-shadow:0 0 30px rgba(230,57,70,0.08);}
+.stop-btn:active{background:rgba(230,57,70,0.25);box-shadow:0 0 30px rgba(230,57,70,0.3);transform:scale(0.98);}
+.stop-icon{width:18px;height:18px;background:#e63946;border-radius:3px;flex-shrink:0;}
+.sounds-section{margin-bottom:20px;}
+.sound-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.snd-btn{aspect-ratio:1;border-radius:14px;border:1.5px solid var(--border);background:rgba(255,255,255,0.03);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:all 0.15s;-webkit-appearance:none;position:relative;overflow:hidden;}
+.snd-btn:active{background:rgba(255,255,255,0.08);border-color:var(--accent);transform:scale(0.94);}
+.snd-btn.held{background:rgba(255,255,255,0.08);border-color:var(--accent);box-shadow:0 0 16px var(--accent-glow);}
+.snd-icon{font-size:22px;}
+.snd-label{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+.aux-section{margin-bottom:20px;}
+.aux-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.aux-btn{padding:14px 6px;border-radius:12px;border:1.5px solid var(--border);background:rgba(255,255,255,0.03);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:1px;transition:all 0.2s;-webkit-appearance:none;}
+.aux-btn .aux-icon{font-size:20px;}
+.aux-btn.on{background:rgba(255,179,71,0.07);border-color:rgba(255,179,71,0.5);color:#ffb347;box-shadow:0 0 16px rgba(255,179,71,0.1);}
+.connect-btn{width:100%;padding:16px;border-radius:14px;border:1.5px solid rgba(80,140,255,0.4);background:rgba(80,140,255,0.06);cursor:pointer;font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:3px;color:#7aabff;display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.2s;-webkit-appearance:none;margin-top:12px;}
+.connect-btn:active{background:rgba(80,140,255,0.14);box-shadow:0 0 20px rgba(80,140,255,0.2);}
+.connect-btn.live{border-color:rgba(78,203,113,0.5);color:#4ecb71;background:rgba(78,203,113,0.06);}
+.bt-note{text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:1.5px;margin-top:10px;line-height:1.6;}
+.status-bar{flex-shrink:0;background:var(--bg);border-top:1px solid var(--border);padding:8px 20px;padding-bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;}
+.status-msg{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;}
+.status-clock{font-family:'Orbitron',sans-serif;font-size:11px;color:var(--text-dim);}
+.roster-search-bar{flex-shrink:0;padding:10px 16px;background:#0a0b0e;border-bottom:1px solid var(--border);}
+.roster-search{width:100%;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text);letter-spacing:1px;-webkit-appearance:none;outline:none;}
+.roster-search::placeholder{color:var(--text-dim);}
+.roster-filter-row{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.roster-filter-row::-webkit-scrollbar{display:none;}
+.filter-chip{flex-shrink:0;padding:5px 12px;border-radius:20px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--text-dim);border:1px solid var(--border);background:transparent;cursor:pointer;transition:all 0.15s;-webkit-appearance:none;}
+.filter-chip.active{background:rgba(255,107,43,0.12);border-color:rgba(255,107,43,0.5);color:#ff6b2b;}
+.roster-scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:8px 16px 40px;}
+.roster-scroll::-webkit-scrollbar{display:none;}
+.roster-category{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--text-dim);margin:18px 0 8px;display:flex;align-items:center;gap:10px;}
+.roster-category::after{content:'';flex:1;height:1px;background:var(--border);}
+.roster-count{font-size:8px;color:rgba(255,255,255,0.15);}
+.roster-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;border:1px solid transparent;margin-bottom:4px;cursor:default;transition:background 0.15s;}
+.roster-row:active{background:rgba(255,255,255,0.03);}
+.color-swatch{width:28px;height:28px;border-radius:7px;flex-shrink:0;border:1px solid rgba(255,255,255,0.1);}
+.roster-info{flex:1;min-width:0;}
+.roster-name{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.roster-color-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:1px;margin-top:2px;}
+.roster-type-tag{flex-shrink:0;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;border:1px solid var(--border);border-radius:4px;padding:2px 6px;}
+.bt-badge{font-family:'Share Tech Mono',monospace;font-size:8px;color:#4ecb71;letter-spacing:1px;border:1px solid rgba(78,203,113,0.4);border-radius:4px;padding:2px 6px;margin-left:4px;background:rgba(78,203,113,0.06);}
+.roster-empty{text-align:center;padding:40px 0;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:2px;}
+.theme-0{--accent:#ff3d4a;--accent-glow:rgba(255,61,74,0.35);--accent-glow-sm:rgba(255,61,74,0.15);}
+.theme-1{--accent:#f5a623;--accent-glow:rgba(245,166,35,0.35);--accent-glow-sm:rgba(245,166,35,0.15);}
+.theme-2{--accent:#00d4aa;--accent-glow:rgba(0,212,170,0.35);--accent-glow-sm:rgba(0,212,170,0.15);}
+.theme-3{--accent:#00c2e0;--accent-glow:rgba(0,194,224,0.35);--accent-glow-sm:rgba(0,194,224,0.15);}
+.ripple-circle{position:absolute;border-radius:50%;pointer-events:none;transform:scale(0);opacity:0.35;animation:rip 0.45s ease-out forwards;background:rgba(255,255,255,0.25);}
+@keyframes rip{to{transform:scale(3.5);opacity:0;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-inner">
+      <div class="wordmark">PAFFMANN <span>COMMAND</span> REMOTE</div>
+      <div class="header-right">
+        <div class="ver-badge">v32</div>
+        <div class="global-bt" onclick="connectEngine(activeEng)">
+          <div class="bt-pip" id="globalPip"></div>
+          <div class="bt-txt" id="globalBtTxt">OFFLINE</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="top-nav">
+    <button class="top-nav-btn active" id="nav-remote" onclick="showView('remote')">🚂 REMOTE</button>
+    <button class="top-nav-btn" id="nav-roster" onclick="showView('roster')">📋 FULL ROSTER</button>
+  </div>
+  <div class="view active" id="view-remote" style="flex-direction:column;">
+    <div class="engine-tabs">
+      <div class="eng-tab active theme-0" id="tab-0" onclick="switchEngine(0)"><span class="eng-tab-dot"></span>LACKAWANNA</div>
+      <div class="eng-tab theme-1" id="tab-1" onclick="switchEngine(1)"><span class="eng-tab-dot"></span>PENNSYLVANIA</div>
+      <div class="eng-tab theme-2" id="tab-2" onclick="switchEngine(2)"><span class="eng-tab-dot"></span>ALASKA</div>
+      <div class="eng-tab theme-3" id="tab-3" onclick="switchEngine(3)"><span class="eng-tab-dot"></span>GUILFORD D&amp;H</div>
+    </div>
+    <div class="main">
+      <div class="engine-panel active theme-0" id="panel-0">
+        <div class="eng-header"><div><div class="eng-road">Delaware<br>Lackawanna</div><div class="eng-sub">LIONCHIEF RS-3 · BLUETOOTH</div></div><div class="eng-number-badge">RS-3</div></div>
+        <div class="speed-block"><div class="sec-label">THROTTLE</div><div class="speed-display-row"><div class="speed-number" id="spd-0">0</div><div class="speed-denom">/ 31</div></div><div class="track-wrap"><div class="track-bg"><div class="track-fill" id="fill-0"></div></div><input type="range" class="speed-range" min="0" max="31" value="0" oninput="onSpeed(0,this.value)" id="range-0"></div><div class="track-marks"><span class="track-mark">0</span><span class="track-mark">8</span><span class="track-mark">16</span><span class="track-mark">24</span><span class="track-mark">31</span></div></div>
+        <div class="dir-section"><div class="sec-label">DIRECTION</div><div class="dir-row"><button class="dir-btn fwd-active" id="fwd-0" onclick="setDir(0,'fwd')">▶ FORWARD</button><button class="dir-btn" id="rev-0" onclick="setDir(0,'rev')">REVERSE ◀</button></div></div>
+        <div class="stop-section"><button class="stop-btn" onclick="eStop(0)"><div class="stop-icon"></div>EMERGENCY STOP</button></div>
+        <div class="sounds-section"><div class="sec-label">SOUNDS</div><div class="sound-grid"><button class="snd-btn" onpointerdown="holdSnd(0,'horn',this)" onpointerup="relSnd(0,'horn',this)" onpointerleave="relSnd(0,'horn',this)"><div class="snd-icon">📯</div><div class="snd-label">HORN</div></button><button class="snd-btn" onclick="toggleBell(0,this)"><div class="snd-icon">🔔</div><div class="snd-label">BELL</div></button><button class="snd-btn" onclick="trigSnd(0,'brake',this)"><div class="snd-icon">⚙️</div><div class="snd-label">BRAKE</div></button><button class="snd-btn" onclick="trigSnd(0,'crew',this)"><div class="snd-icon">🎙️</div><div class="snd-label">CREW</div></button></div></div>
+        <div class="aux-section"><div class="sec-label">AUXILIARY</div><div class="aux-row"><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">💡</span>LIGHTS</button><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">💨</span>SMOKE</button><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">🔗</span>COUPLE</button></div></div>
+        <div class="bt-section"><div class="sec-label">BLUETOOTH</div><button class="connect-btn" id="btbtn-0" onclick="connectEngine(0)">📡 CONNECT ENGINE</button><div class="bt-note">LIONCHIEF BLE · USE BLUEFY ON iPHONE</div></div>
+      </div>
+      <div class="engine-panel theme-1" id="panel-1">
+        <div class="eng-header"><div><div class="eng-road">Pennsylvania<br>Railroad</div><div class="eng-sub">LIONCHIEF PLUS · #9656 · BLUETOOTH</div></div><div class="eng-number-badge">9656</div></div>
+        <div class="speed-block"><div class="sec-label">THROTTLE</div><div class="speed-display-row"><div class="speed-number" id="spd-1">0</div><div class="speed-denom">/ 31</div></div><div class="track-wrap"><div class="track-bg"><div class="track-fill" id="fill-1"></div></div><input type="range" class="speed-range" min="0" max="31" value="0" oninput="onSpeed(1,this.value)" id="range-1"></div><div class="track-marks"><span class="track-mark">0</span><span class="track-mark">8</span><span class="track-mark">16</span><span class="track-mark">24</span><span class="track-mark">31</span></div></div>
+        <div class="dir-section"><div class="sec-label">DIRECTION</div><div class="dir-row"><button class="dir-btn fwd-active" id="fwd-1" onclick="setDir(1,'fwd')">▶ FORWARD</button><button class="dir-btn" id="rev-1" onclick="setDir(1,'rev')">REVERSE ◀</button></div></div>
+        <div class="stop-section"><button class="stop-btn" onclick="eStop(1)"><div class="stop-icon"></div>EMERGENCY STOP</button></div>
+        <div class="sounds-section"><div class="sec-label">SOUNDS</div><div class="sound-grid"><button class="snd-btn" onpointerdown="holdSnd(1,'horn',this)" onpointerup="relSnd(1,'horn',this)" onpointerleave="relSnd(1,'horn',this)"><div class="snd-icon">📯</div><div class="snd-label">WHISTLE</div></button><button class="snd-btn" onclick="toggleBell(1,this)"><div class="snd-icon">🔔</div><div class="snd-label">BELL</div></button><button class="snd-btn" onclick="trigSnd(1,'brake',this)"><div class="snd-icon">⚙️</div><div class="snd-label">BRAKE</div></button><button class="snd-btn" onclick="trigSnd(1,'crew',this)"><div class="snd-icon">🎙️</div><div class="snd-label">CREW</div></button></div></div>
+        <div class="aux-section"><div class="sec-label">AUXILIARY</div><div class="aux-row"><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">💡</span>LIGHTS</button><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">💨</span>SMOKE</button><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">🔗</span>COUPLE</button></div></div>
+        <div class="bt-section"><div class="sec-label">BLUETOOTH</div><button class="connect-btn" id="btbtn-1" onclick="connectEngine(1)">📡 CONNECT ENGINE</button><div class="bt-note">LIONCHIEF PLUS BLE · USE BLUEFY ON iPHONE</div></div>
+      </div>
+      <div class="engine-panel theme-2" id="panel-2">
+        <div class="eng-header"><div><div class="eng-road">Alaska<br>Railroad</div><div class="eng-sub">LEGACY GP30 · #2504 · BLUETOOTH</div></div><div class="eng-number-badge">2504</div></div>
+        <div class="speed-block"><div class="sec-label">THROTTLE</div><div class="speed-display-row"><div class="speed-number" id="spd-2">0</div><div class="speed-denom">/ 31</div></div><div class="track-wrap"><div class="track-bg"><div class="track-fill" id="fill-2"></div></div><input type="range" class="speed-range" min="0" max="31" value="0" oninput="onSpeed(2,this.value)" id="range-2"></div><div class="track-marks"><span class="track-mark">0</span><span class="track-mark">8</span><span class="track-mark">16</span><span class="track-mark">24</span><span class="track-mark">31</span></div></div>
+        <div class="dir-section"><div class="sec-label">DIRECTION</div><div class="dir-row"><button class="dir-btn fwd-active" id="fwd-2" onclick="setDir(2,'fwd')">▶ FORWARD</button><button class="dir-btn" id="rev-2" onclick="setDir(2,'rev')">REVERSE ◀</button></div></div>
+        <div class="stop-section"><button class="stop-btn" onclick="eStop(2)"><div class="stop-icon"></div>EMERGENCY STOP</button></div>
+        <div class="sounds-section"><div class="sec-label">SOUNDS</div><div class="sound-grid"><button class="snd-btn" onpointerdown="holdSnd(2,'horn',this)" onpointerup="relSnd(2,'horn',this)" onpointerleave="relSnd(2,'horn',this)"><div class="snd-icon">📯</div><div class="snd-label">HORN</div></button><button class="snd-btn" onclick="toggleBell(2,this)"><div class="snd-icon">🔔</div><div class="snd-label">BELL</div></button><button class="snd-btn" onclick="trigSnd(2,'brake',this)"><div class="snd-icon">⚙️</div><div class="snd-label">BRAKE</div></button><button class="snd-btn" onclick="trigSnd(2,'crew',this)"><div class="snd-icon">🎙️</div><div class="snd-label">CREW</div></button></div></div>
+        <div class="aux-section"><div class="sec-label">AUXILIARY</div><div class="aux-row"><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">💡</span>LIGHTS</button><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">💨</span>SMOKE</button><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">🔗</span>COUPLE</button></div></div>
+        <div class="bt-section"><div class="sec-label">BLUETOOTH</div><button class="connect-btn" id="btbtn-2" onclick="connectEngine(2)">📡 CONNECT ENGINE</button><div class="bt-note">LEGACY GP30 BLE · USE BLUEFY ON iPHONE</div></div>
+      </div>
+      <div class="engine-panel theme-3" id="panel-3">
+        <div class="eng-header"><div><div class="eng-road">Guilford<br>D&amp;H</div><div class="eng-sub">U30-C · BLUETOOTH</div></div><div class="eng-number-badge">U30-C</div></div>
+        <div class="speed-block"><div class="sec-label">THROTTLE</div><div class="speed-display-row"><div class="speed-number" id="spd-3">0</div><div class="speed-denom">/ 31</div></div><div class="track-wrap"><div class="track-bg"><div class="track-fill" id="fill-3"></div></div><input type="range" class="speed-range" min="0" max="31" value="0" oninput="onSpeed(3,this.value)" id="range-3"></div><div class="track-marks"><span class="track-mark">0</span><span class="track-mark">8</span><span class="track-mark">16</span><span class="track-mark">24</span><span class="track-mark">31</span></div></div>
+        <div class="dir-section"><div class="sec-label">DIRECTION</div><div class="dir-row"><button class="dir-btn fwd-active" id="fwd-3" onclick="setDir(3,'fwd')">▶ FORWARD</button><button class="dir-btn" id="rev-3" onclick="setDir(3,'rev')">REVERSE ◀</button></div></div>
+        <div class="stop-section"><button class="stop-btn" onclick="eStop(3)"><div class="stop-icon"></div>EMERGENCY STOP</button></div>
+        <div class="sounds-section"><div class="sec-label">SOUNDS</div><div class="sound-grid"><button class="snd-btn" onpointerdown="holdSnd(3,'horn',this)" onpointerup="relSnd(3,'horn',this)" onpointerleave="relSnd(3,'horn',this)"><div class="snd-icon">📯</div><div class="snd-label">HORN</div></button><button class="snd-btn" onclick="toggleBell(3,this)"><div class="snd-icon">🔔</div><div class="snd-label">BELL</div></button><button class="snd-btn" onclick="trigSnd(3,'brake',this)"><div class="snd-icon">⚙️</div><div class="snd-label">BRAKE</div></button><button class="snd-btn" onclick="trigSnd(3,'crew',this)"><div class="snd-icon">🎙️</div><div class="snd-label">CREW</div></button></div></div>
+        <div class="aux-section"><div class="sec-label">AUXILIARY</div><div class="aux-row"><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">💡</span>LIGHTS</button><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">💨</span>SMOKE</button><button class="aux-btn" onclick="this.classList.toggle('on')"><span class="aux-icon">🔗</span>COUPLE</button></div></div>
+        <div class="bt-section"><div class="sec-label">BLUETOOTH</div><button class="connect-btn" id="btbtn-3" onclick="connectEngine(3)">📡 CONNECT ENGINE</button><div class="bt-note">U30-C BLE · USE BLUEFY ON iPHONE</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="view" id="view-roster" style="flex-direction:column;">
+    <div class="roster-search-bar">
+      <input class="roster-search" type="search" placeholder="🔍  SEARCH ROSTER..." oninput="filterRoster(this.value)">
+      <div class="roster-filter-row" id="filterRow"></div>
+    </div>
+    <div class="roster-scroll" id="rosterScroll"></div>
+  </div>
+  <div class="status-bar">
+    <div class="status-msg" id="statusMsg">SYSTEM READY</div>
+    <div class="status-clock" id="clock">--:--</div>
+  </div>
+</div>
+<script>
+const state=[{speed:0,dir:'fwd',connected:false,device:null,char:null,bellOn:false},{speed:0,dir:'fwd',connected:false,device:null,char:null,bellOn:false},{speed:0,dir:'fwd',connected:false,device:null,char:null,bellOn:false},{speed:0,dir:'fwd',connected:false,device:null,char:null,bellOn:false}];
+let activeEng=0;
+function switchEngine(id){document.querySelectorAll('.engine-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.eng-tab').forEach(t=>t.classList.remove('active'));document.getElementById('panel-'+id).classList.add('active');document.getElementById('tab-'+id).classList.add('active');activeEng=id;document.querySelector('.main').scrollTop=0;setStatus(['LACKAWANNA RS-3','PENNSYLVANIA 9656','ALASKA GP30 #2504','GUILFORD D&H U30-C'][id]);}
+function onSpeed(eng,val){const v=parseInt(val);state[eng].speed=v;document.getElementById('spd-'+eng).textContent=v;document.getElementById('fill-'+eng).style.width=(v/31*100)+'%';sendThrottle(eng);}
+function setDir(eng,dir){state[eng].dir=dir;document.getElementById('fwd-'+eng).className='dir-btn'+(dir==='fwd'?' fwd-active':'');document.getElementById('rev-'+eng).className='dir-btn'+(dir==='rev'?' rev-active':'');sendThrottle(eng);setStatus(dir==='fwd'?'DIRECTION: FORWARD':'DIRECTION: REVERSE');}
+function eStop(eng){state[eng].speed=0;document.getElementById('spd-'+eng).textContent='0';document.getElementById('fill-'+eng).style.width='0%';document.getElementById('range-'+eng).value=0;sendThrottle(eng);setStatus('⚠ EMERGENCY STOP — ENGINE '+(eng+1));}
+function holdSnd(eng,type,btn){btn.classList.add('held');sendSound(eng,type,true);setStatus('SOUND: '+type.toUpperCase());}
+function relSnd(eng,type,btn){btn.classList.remove('held');sendSound(eng,type,false);}
+function toggleBell(eng,btn){state[eng].bellOn=!state[eng].bellOn;btn.classList.toggle('held',state[eng].bellOn);sendSound(eng,'bell',state[eng].bellOn);setStatus('BELL '+(state[eng].bellOn?'ON':'OFF'));}
+function trigSnd(eng,type,btn){btn.classList.add('held');sendSound(eng,type,true);setTimeout(()=>{btn.classList.remove('held');sendSound(eng,type,false);},600);setStatus('SOUND: '+type.toUpperCase());}
+async function connectEngine(eng){const btn=document.getElementById('btbtn-'+eng);if(!navigator.bluetooth){setStatus('⚠ WEB BLUETOOTH NOT AVAILABLE');alert('iPhone: Use Bluefy browser\nAndroid/Desktop: Use Chrome');return;}if(state[eng].connected){if(state[eng].device?.gatt?.connected)state[eng].device.gatt.disconnect();onDisconnect(eng);return;}try{btn.textContent='⟳ SCANNING...';setStatus('SCANNING FOR ENGINE '+(eng+1)+'...');const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['e20a39f4-73f5-4bc4-a12f-17d1ad666661']});btn.textContent='⟳ CONNECTING...';device.addEventListener('gattserverdisconnected',()=>onDisconnect(eng));const server=await device.gatt.connect();state[eng].device=device;try{const svc=await server.getPrimaryService('e20a39f4-73f5-4bc4-a12f-17d1ad666661');state[eng].char=await svc.getCharacteristic('08590f7e-db05-467e-8757-72f6faeb13d4');}catch(e){state[eng].char=null;}state[eng].connected=true;btn.textContent='✓ CONNECTED — TAP TO DISCONNECT';btn.classList.add('live');updateGlobalBt();setStatus('CONNECTED: '+(device.name||'ENGINE '+(eng+1)));}catch(err){btn.textContent='📡 CONNECT ENGINE';btn.classList.remove('live');if(err.name!=='NotFoundError')setStatus('BT ERROR: '+(err.message||'').substring(0,32));else setStatus('SCAN CANCELLED');}}
+function onDisconnect(eng){state[eng].connected=false;state[eng].char=null;const btn=document.getElementById('btbtn-'+eng);btn.textContent='📡 CONNECT ENGINE';btn.classList.remove('live');updateGlobalBt();setStatus('ENGINE '+(eng+1)+' DISCONNECTED');}
+function updateGlobalBt(){const live=state.filter(s=>s.connected).length;document.getElementById('globalPip').classList.toggle('on',live>0);document.getElementById('globalBtTxt').textContent=live>0?live+' LIVE':'OFFLINE';}
+async function sendThrottle(eng){const c=state[eng].char;if(!c)return;try{const spd=state[eng].speed,dir=state[eng].dir==='fwd'?0x00:0x01;await c.writeValue(new Uint8Array([0x00,0x45,spd,dir,0x00,0x00,0x00,spd^dir]));}catch(e){}}
+async function sendSound(eng,type,on){const c=state[eng].char;if(!c)return;const m={horn:0x01,bell:0x02,brake:0x03,crew:0x04};const code=m[type]||0x01;try{await c.writeValue(new Uint8Array([0x00,0x48,code,on?0x01:0x00,0,0,0,code]));}catch(e){}}
+function setStatus(msg){document.getElementById('statusMsg').textContent=msg;}
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.top-nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('view-'+name).classList.add('active');document.getElementById('nav-'+name).classList.add('active');}
+const roster=[{type:'Engine',color:'Black',name:'Delaware Lackawanna RS-3 ★ BT'},{type:'Engine',color:'Yellow',name:'Pennsylvania Railroad 9656 LionChief Plus ★ BT'},{type:'Engine',color:'Yellow/Blue',name:'Alaska Railroad Legacy GP30 #2504 ★ BT'},{type:'Engine',color:'Blue',name:'Guilford D&H U30-C ★ BT'},{type:'Engine',color:'Black',name:'2055 Lionel Lines'},{type:'Engine',color:'Yellow',name:'Union Pacific Building America 97926'},{type:'Engine',color:'Green',name:'Pennsylvania 13332'},{type:'Engine',color:'Gray',name:'Lionel 8607 4-6-4 Hudson Steam Locomotive'},{type:'Engine',color:'Black',name:'Long Island Railroad Special 104 Rail King'},{type:'Engine',color:'Gray',name:'Lionel SH SH 1'},{type:'Engine',color:'Blue',name:'The Rock 875500'},{type:'Engine',color:'Blue',name:'Alaska 1E3'},{type:'Engine',color:'Orange/White',name:'New Haven 2350'},{type:'Engine',color:'Black',name:'Nickel Plate Road 401'},{type:'Engine',color:'Orange/Black',name:'Milwaukee Road 2338'},{type:'Engine',color:'Blue/White',name:'Long Island 617'},{type:'Engine',color:'Black',name:'MHT 4520'},{type:'Engine',color:'Light Gray',name:'8360 Long Island'},{type:'Engine',color:'Yellow/Blue',name:'Alaska Railroad 8154'},{type:'Engine',color:'Blue/Yellow',name:'Alaska 3607'},{type:'Engine',color:'Blue/Yellow',name:'Alaska 8811'},{type:'Engine',color:'Orange',name:'DTNI 8111'},{type:'Engine',color:'Black',name:'Nickel Plate Road 8617'},{type:'Engine',color:'Green',name:'Pennsylvania 2055'},{type:'Engine',color:'Blue',name:'United States Marine Corps 212'},{type:'Engine',color:'Black',name:'Delaware Lackawanna 4103'},{type:'Engine',color:'Gray',name:'Lionel LIRR 70005'},{type:'Engine',color:'Green',name:'Lionel Pre War 254E'},{type:'Engine',color:'Black',name:'Lionel 6-18001 Rock Island 4-8-4 Steam'},{type:'Flat Car',color:'Orange',name:'Lionel 16958'},{type:'Flat Car',color:'Red',name:'Lionel 6806'},{type:'Flat Car',color:'Black',name:'Prowler Transport PT 9823'},{type:'Flat Car',color:'Red',name:'Lionel 6430'},{type:'Flat Car',color:'Black',name:'Lionel Route 66 98234'},{type:'Flat Car',color:'Yellow',name:'Trailer Train 90784'},{type:'Flat Car',color:'Gray',name:'Union Pacific 16935'},{type:'Flat Car',color:'Orange',name:'Lionel Lines 636255'},{type:'Flat Car',color:'Green',name:'Burlington 9140'},{type:'Flat Car',color:'Red',name:'Lionel 6800'},{type:'Flat Car',color:'Green',name:'PC 9300'},{type:'Flat Car',color:'Electric Blue',name:'Alaska 26793 Electric'},{type:'Flat Car',color:'Blue',name:'Alaska 26749 with Logs'},{type:'Flat Car',color:'Blue',name:'Alaska 84312'},{type:'Flat Car',color:'Orange',name:'Radio 3741'},{type:'Flat Car',color:'Red',name:'Ladder Car 26991'},{type:'Flat Car',color:'Gray',name:'Lionel Lines 2411 with Logs'},{type:'Follower Car',color:'Gray',name:'New York Central 221-W'},{type:'Follower Car',color:'Gray/Yellow',name:'Union Pacific'},{type:'Follower Car',color:'Black',name:'Lionel Lines'},{type:'Follower Car',color:'Black',name:'Nickel Plate Road'},{type:'Follower Car',color:'Green',name:'Pennsylvania'},{type:'Follower Car',color:'Black',name:'Lionel Railroad Special'},{type:'Handcar',color:'Silver',name:'Mickey Mouse'},{type:'Handcar',color:'Orange',name:'Lionel 50'},{type:'Loader',color:'Black/Red',name:'Lionel 6414'},{type:'Log Car',color:'Black',name:'NYC 6462 (1)'},{type:'Log Car',color:'Black',name:'NYC 6462 (2)'},{type:'Log Car',color:'Black',name:'NYC 6462 (3)'},{type:'Oil Car',color:'Gray',name:'Sonoco 2465'},{type:'Oil Car',color:'Orange',name:'Gulf Oil Corporation 6315'},{type:'Oil Car',color:'Black',name:'Sonoco 16107'},{type:'Oil Car',color:'Gray',name:'Mobil 62809'},{type:'Oil Car',color:'Gray',name:'Sonoco'},{type:'Oil Car',color:'Yellow',name:'Scout Oil Company 36153'},{type:'Oil Car',color:'Orange',name:'Gulf Oil 6315'},{type:'Oil Car',color:'Gray',name:'Mobil 2822'},{type:'Oil Car',color:'Gray',name:'Lionel Lines 1680'},{type:'Oil Car',color:'Gray',name:'Sunoco 6465'},{type:'Oil Car',color:'Gray',name:'Antiknock Compound 6039'},{type:'Oil Car',color:'Orange',name:'Shell Lionel 1680'},{type:'Oil Car',color:'Gray',name:'Mobil 2805'},{type:'Passenger Car',color:'Gray',name:'Long Island 7002'},{type:'Passenger Car',color:'Gray',name:'MTA Long Island Railroad 7006'},{type:'Passenger Car',color:'Gray/Blue',name:'Long Island 2E42'},{type:'Passenger Car',color:'Gray',name:'Lionel 7704'},{type:'Passenger Car',color:'Green',name:'Lionel Lines CHATHAM 2402'},{type:'Passenger Car',color:'Green',name:'Lionel Lines HILLSIDE 2401'},{type:'Passenger Car',color:'Green',name:'Lionel Lines Maplewood 2400'},{type:'Snow Plow',color:'Yellow',name:'Long Island W83'},{type:'Trolley',color:'Yellow/Blue',name:'Lionel 1404'},{type:'Trolley',color:'Orange',name:'Gang Car 50'},{type:'Boxcar',color:'Pink',name:'BLT 2000 AEC'},{type:'Boxcar',color:'Red',name:'Burlington 19217'},{type:'Boxcar',color:'Blue',name:'Boston and Maine Railroad 6464475'},{type:'Boxcar',color:'Orange/Green',name:'Great Northern 646450'},{type:'Boxcar',color:'Red',name:'Baby Ruth Candy 6014'},{type:'Boxcar',color:'Blue',name:'Conrail 90001'},{type:'Boxcar',color:'White',name:'Major League Baseball 9624 National League'},{type:'Boxcar',color:'Orange/Green',name:'Great Northern 19505'},{type:'Boxcar',color:'Gray/Orange',name:'Long Island 82014'},{type:'Boxcar',color:'Yellow',name:'Timken 6465'},{type:'Boxcar',color:'Red',name:'MILW 19515'},{type:'Boxcar',color:'Blue/Orange',name:'Baltimore and Ohio 467046'},{type:'Boxcar',color:'Blue',name:'Alaska 19576'},{type:'Boxcar',color:'Gold/White',name:'Major League Baseball 9625'},{type:'Boxcar',color:'Yellow',name:'Nickel Plate Road 7926'},{type:'Boxcar',color:'Yellow/Blue',name:'Lionel Lines 1679 Baby Ruth'},{type:'Boxcar',color:'Green',name:'Vermont Railway 19211'},{type:'Caboose',color:'Red',name:'Pennsylvania 477618'},{type:'Caboose',color:'Yellow/Blue',name:'Island C 86'},{type:'Caboose',color:'Gray',name:'Lionel Line 6419'},{type:'Caboose',color:'Gold/Red',name:'Holiday Toys 6496'},{type:'Caboose',color:'Blue',name:'United States Marine Corps 601750'},{type:'Caboose',color:'Yellow/Blue',name:'Alaska 1001'},{type:'Caboose',color:'Red',name:'Crane Lionel Lines 6560'},{type:'Caboose',color:'Green/Yellow',name:'Reading 16562'},{type:'Caboose',color:'Teal',name:'New York Central 21574'},{type:'Caboose',color:'Red',name:'Lionel Lines 1682'},{type:'Caboose',color:'Red/Black',name:'Nickel Plate Road 695'},{type:'Caboose',color:'Red',name:'Nickel Plate Road 9060'},{type:'Caboose',color:'Red',name:'Lionel 2357'},{type:'Coal Hopper',color:'Black',name:'Missouri Pacific Lines 60595'},{type:'Coal Hopper',color:'Black',name:'Missouri Pacific Lines 60597'},{type:'Coal Hopper',color:'Black',name:'Missouri Pacific Lines 60596'},{type:'Coal Hopper',color:'Blue',name:'Great Northern 9011'},{type:'Coal Hopper',color:'Black',name:'Nickel Plate Road NKP 33074'},{type:'Coal Hopper',color:'Gray',name:'Nickel Plate Road 6137'},{type:'Debris Car',color:'Red',name:'Lehigh Valley 643625'},{type:'Drum Car',color:'Black',name:'Nickel Plate Road 6254'}];
+const colorMap={'Black':'#1a1a1a','Red':'#cc2222','Blue':'#1a5cb0','Green':'#2a7a2a','Yellow':'#d4b800','Gray':'#7a7a8a','Orange':'#d4621a','White':'#dde0e8','Silver':'#9aaab8','Pink':'#d46090','Teal':'#1a9090','Gold':'#b89020','Purple':'#702090','Light Gray':'#aab0bc','Electric Blue':'#1a90e0'};
+function swatchForColor(c){const p=c.split(/[\/,]/);if(p.length===1)return colorMap[c.trim()]||'#404050';const c1=colorMap[p[0].trim()]||'#404050';const c2=colorMap[p[1]?.trim()]||'#606070';return'linear-gradient(135deg,'+c1+' 50%,'+c2+' 50%)';}
+function swatchHTML(c){const bg=swatchForColor(c);return'<div class="color-swatch" style="background:'+bg+'"></div>';}
+const allTypes=[...new Set(roster.map(r=>r.type))].sort();
+let activeFilter='ALL',searchQuery='';
+function buildFilterChips(){const row=document.getElementById('filterRow');row.innerHTML=['ALL',...allTypes].map(t=>'<button class="filter-chip'+(t==='ALL'?' active':'')+'" onclick="setFilter(\''+t+'\')">'+t.toUpperCase()+'</button>').join('');}
+function setFilter(type){activeFilter=type;document.querySelectorAll('.filter-chip').forEach(c=>c.classList.toggle('active',c.textContent===type.toUpperCase()));renderRoster();}
+function filterRoster(q){searchQuery=q.toLowerCase();renderRoster();}
+function renderRoster(){const scroll=document.getElementById('rosterScroll');const filtered=roster.filter(r=>{const mt=activeFilter==='ALL'||r.type===activeFilter;const ms=!searchQuery||r.name.toLowerCase().includes(searchQuery)||r.type.toLowerCase().includes(searchQuery)||r.color.toLowerCase().includes(searchQuery);return mt&&ms;});if(!filtered.length){scroll.innerHTML='<div class="roster-empty">NO RESULTS</div>';return;}const groups={};filtered.forEach(r=>{if(!groups[r.type])groups[r.type]=[];groups[r.type].push(r);});scroll.innerHTML=Object.keys(groups).sort().map(type=>{const items=groups[type];const rows=items.map(r=>{const isBT=r.name.includes('★ BT');const dn=r.name.replace(' ★ BT','');const badge=isBT?'<span class="bt-badge">BT</span>':'';return'<div class="roster-row">'+swatchHTML(r.color)+'<div class="roster-info"><div class="roster-name">'+dn+badge+'</div><div class="roster-color-label">'+r.color.toUpperCase()+'</div></div><div class="roster-type-tag">'+type.toUpperCase()+'</div></div>';}).join('');return'<div class="roster-category">'+type.toUpperCase()+' <span class="roster-count">('+items.length+')</span></div>'+rows;}).join('');}
+buildFilterChips();renderRoster();
+function tick(){const n=new Date();document.getElementById('clock').textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');}
+tick();setInterval(tick,15000);
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('button,.eng-tab');if(!el)return;const r=el.getBoundingClientRect();const rip=document.createElement('span');rip.className='ripple-circle';const sz=Math.max(r.width,r.height);rip.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(e.clientX-r.left-sz/2)+'px;top:'+(e.clientY-r.top-sz/2)+'px;position:absolute;';el.style.position='relative';el.style.overflow='hidden';el.appendChild(rip);rip.addEventListener('animationend',()=>rip.remove());});
+</script>
+</body>
+</html>
